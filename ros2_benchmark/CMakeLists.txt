@@ -94,9 +94,25 @@ if(BUILD_TESTING)
   endif()
 
   find_package(launch_testing_ament_cmake REQUIRED)
-  add_launch_test(test/data_loader_node_pol.py TIMEOUT "60")
-  add_launch_test(test/monitor_node_pol.py TIMEOUT "60")
-  add_launch_test(test/playback_node_pol.py TIMEOUT "60")
+  # Debian runs tests before installation. Use this build's component libraries
+  # and Python source package rather than requiring an already installed copy.
+  set(test_prefix "${CMAKE_CURRENT_BINARY_DIR}/test_prefix")
+  set(test_resource_index "${test_prefix}/share/ament_index/resource_index")
+  file(MAKE_DIRECTORY "${test_resource_index}/packages")
+  file(MAKE_DIRECTORY "${test_resource_index}/rclcpp_components")
+  file(WRITE "${test_resource_index}/packages/${PROJECT_NAME}" "")
+  file(GENERATE
+    OUTPUT "${test_resource_index}/rclcpp_components/${PROJECT_NAME}"
+    CONTENT "${node_plugins}")
+  set(launch_test_environment
+    "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}:$ENV{PYTHONPATH}"
+    "AMENT_PREFIX_PATH=${test_prefix}:$ENV{AMENT_PREFIX_PATH}")
+  add_launch_test(test/data_loader_node_pol.py TIMEOUT "60"
+    ENV ${launch_test_environment})
+  add_launch_test(test/monitor_node_pol.py TIMEOUT "60"
+    ENV ${launch_test_environment})
+  add_launch_test(test/playback_node_pol.py TIMEOUT "60"
+    ENV ${launch_test_environment})
 endif()
 
 

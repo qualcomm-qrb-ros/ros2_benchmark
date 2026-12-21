@@ -62,8 +62,9 @@ ament_export_dependencies(rosidl_default_runtime)
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
 
+  # This package contains interface definitions, not C++ or Python sources.
   ament_lint_auto_find_test_dependencies()
-  find_package(launch_testing_ament_cmake REQUIRED)
+
 endif()
 
 
